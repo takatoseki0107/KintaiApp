@@ -196,7 +196,8 @@ struct GoalRunTrack: View {
             let width = geo.size.width
             let goalWidth = achieved ? winWidth : trophyWidth
             let trackWidth = width - goalWidth - 6
-            let clamped = min(max(progress, 0), 1)
+            // CGFloat にそろえておく（Double と混ぜると古い Xcode で型があいまいになる）
+            let clamped = CGFloat(min(max(progress, 0), 1))
             let catX = min(max(trackWidth * clamped, catWidth / 2), trackWidth - catWidth / 2 + 12)
             // 吹き出しは猫の頭の真上に出す。端からはみ出すときは吹き出しだけずらし、しっぽは猫を指す
             let anchor = bubbleAnchor(width: width, clamped: clamped, catX: catX)
@@ -271,7 +272,7 @@ struct GoalRunTrack: View {
 
 extension GoalRunTrack {
     /// 吹き出しのしっぽが指す位置（猫の頭のあたり）
-    private func bubbleAnchor(width: CGFloat, clamped: Double, catX: CGFloat) -> CGPoint {
+    private func bubbleAnchor(width: CGFloat, clamped: CGFloat, catX: CGFloat) -> CGPoint {
         if achieved {
             // トロフィーに乗った猫：画像の右寄りに頭がある
             return CGPoint(x: width - winWidth * 0.25, y: trackY + 9 - winHeight + 2)
