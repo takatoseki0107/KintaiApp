@@ -13,6 +13,8 @@ final class SavingGoal {
     var symbolName: String = "gift.fill"
     @Attribute(.externalStorage) var imageData: Data?
     var createdAt: Date = Date()
+    /// 「サンプルデータで試す」で入れたものか（消すときの目印）
+    var isSample: Bool = false
 
     init(name: String,
          targetAmount: Int,

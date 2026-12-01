@@ -24,6 +24,8 @@ final class Workplace {
     var overtimeRate: Double = 0.25
     var sortOrder: Int = 0
     var createdAt: Date = Date()
+    /// 「サンプルデータで試す」で入れたものか（消すときの目印）
+    var isSample: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \ShiftCategory.workplace)
     var categories: [ShiftCategory] = []

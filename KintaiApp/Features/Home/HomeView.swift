@@ -3,6 +3,7 @@ import SwiftData
 
 struct HomeView: View {
     @Environment(AppRouter.self) private var router
+    @Environment(\.modelContext) private var context
     @Query(sort: \Shift.start) private var shifts: [Shift]
     @Query(sort: \Workplace.sortOrder) private var workplaces: [Workplace]
     @Query(sort: \Bonus.date) private var bonuses: [Bonus]
@@ -24,6 +25,10 @@ struct HomeView: View {
         ScreenScaffold(title: "ホーム") {
             // 猫の耳がヘッダーの波に隠れないよう、波の高さ分あけてから始める
             SheetScroll(spacing: 18, topPadding: 32) {
+                if workplaces.contains(where: \.isSample) {
+                    sampleNotice
+                }
+
                 ZStack(alignment: .topTrailing) {
                     forecastCard(summary: summary, rate: rate)
                         .padding(.top, peekHeight * PeekCatArt.edgeRatio)
@@ -113,9 +118,57 @@ struct HomeView: View {
                 Label("勤務先を登録する", systemImage: "plus")
             }
             .buttonStyle(ButterButtonStyle())
+
+            // 入力せずに一通りの画面を見たい人向け
+            Button {
+                withAnimation(.snappy) { DemoData.insert(into: context) }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "sparkles")
+                    Text("サンプルデータで試してみる")
+                        .underline()
+                }
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Palette.subText)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
         }
         .foregroundStyle(Palette.ink)
         .card(padding: 18)
+    }
+
+    /// サンプルデータを表示中のお知らせ（すぐ消せるように）
+    private var sampleNotice: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "sparkles")
+                .foregroundStyle(Palette.butterDeep)
+            Text("サンプルデータを表示中")
+                .font(.system(size: 12, weight: .bold))
+            Spacer(minLength: 0)
+            Button {
+                withAnimation(.snappy) { DemoData.remove(from: context) }
+            } label: {
+                Text("消す")
+                    .font(.system(size: 12, weight: .heavy))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Palette.chip))
+            }
+            .buttonStyle(.plain)
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Palette.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Palette.line, lineWidth: 1)
+        )
     }
 
     // MARK: - 給料日
