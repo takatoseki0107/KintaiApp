@@ -11,6 +11,10 @@ struct SettingsView: View {
 
     @State private var showBackupInfo = false
     @State private var confirmReset = false
+    @State private var confirmRemoveSample = false
+    @Environment(AppRouter.self) private var router
+
+    private var hasSampleData: Bool { workplaces.contains(where: \.isSample) }
 
     var body: some View {
         NavigationStack {
@@ -74,6 +78,13 @@ struct SettingsView: View {
         } message: {
             Text("アカウント登録とクラウド同期は今後のアップデートで対応予定です。現在、データはこの iPhone の中に保存されています。")
         }
+        .confirmationDialog("サンプルデータを消しますか？", isPresented: $confirmRemoveSample, titleVisibility: .visible) {
+            Button("サンプルデータを消す", role: .destructive) {
+                DemoData.remove(from: context)
+            }
+        } message: {
+            Text("「\(DemoData.workplaceName)」とその勤務、サンプルの貯金目標を消します。自分で入れたデータはそのまま残ります。")
+        }
         .confirmationDialog("すべてのデータを初期化しますか？", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("初期化する", role: .destructive, action: resetAll)
         } message: {
@@ -108,6 +119,20 @@ struct SettingsView: View {
                                         fileName: "勤怠データ_\(JPDate.format(Date(), "yyyyMMdd")).csv"),
                       preview: SharePreview("勤怠データ（CSV）")) {
                 ValueRow(icon: "square.and.arrow.down", title: "データの書き出し（CSV）")
+            }
+            RowDivider()
+            if hasSampleData {
+                Button { confirmRemoveSample = true } label: {
+                    ValueRow(icon: "sparkles", title: "サンプルデータを消す", value: "表示中")
+                }
+            } else {
+                Button {
+                    DemoData.insert(into: context)
+                    // 入れたらホームで見てもらう
+                    router.open(.home)
+                } label: {
+                    ValueRow(icon: "sparkles", title: "サンプルデータで試す")
+                }
             }
             RowDivider()
             Button { confirmReset = true } label: {
