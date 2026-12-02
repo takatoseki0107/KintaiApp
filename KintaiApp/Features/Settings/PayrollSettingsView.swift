@@ -75,7 +75,7 @@ struct PayrollSettingsView: View {
                         if index > 0 { RowDivider() }
                         NavigationLink { WorkplaceEditorView(workplace: wp) } label: {
                             ValueRow(icon: "building.2", title: wp.name,
-                                     value: "\(wp.payType.label)・締め\(dayText(wp.closingDay))・\(dayText(wp.payday))払い")
+                                     value: "\(wp.payType.label)・\(dayText(wp.payday))払い")
                         }
                     }
                 }
@@ -126,7 +126,7 @@ struct PayrollSettingsView: View {
 
 }
 
-/// 勤務先の詳細設定（給与形態・勤務区分と単価・手当・交通費・給与期間）
+/// 勤務先の詳細設定（給与形態・勤務区分と単価・手当・交通費・給料日）
 struct WorkplaceEditorView: View {
     @Bindable var workplace: Workplace
     @Environment(\.modelContext) private var context
@@ -223,12 +223,6 @@ struct WorkplaceEditorView: View {
                 }
 
                 Section {
-                    Picker("締め日", selection: $workplace.closingDay) {
-                        Text("月末").tag(0)
-                        ForEach(1...28, id: \.self) { day in
-                            Text("\(day)日").tag(day)
-                        }
-                    }
                     Picker("給料日", selection: $workplace.payday) {
                         Text("月末").tag(0)
                         ForEach(1...31, id: \.self) { day in
@@ -236,9 +230,9 @@ struct WorkplaceEditorView: View {
                         }
                     }
                 } header: {
-                    Text("給与期間")
+                    Text("給料日")
                 } footer: {
-                    Text("給料日になるとホーム画面でお知らせします。集計は勤務開始日の月で行います。")
+                    Text("その月（1日〜月末）に働いた分が、翌月の給料日に支払われるとして計算します。給料日になるとホーム画面でお知らせします。")
                 }
 
                 Section {

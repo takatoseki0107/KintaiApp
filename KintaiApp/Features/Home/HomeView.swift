@@ -210,7 +210,7 @@ struct HomeView: View {
         JPDate.addMonths(-1, to: JPDate.startOfMonth(Date()))
     }
 
-    /// その月に働いた分の額面（給料日が同じ勤務先の合計。締め日の違いは考えない目安）
+    /// その月に働いた分の額面（給料日が同じ勤務先の合計。月末締め・翌月払いとした目安）
     private func gross(workMonth: Date, names: [String]) -> Int {
         let summary = PayrollService.summary(month: workMonth, shifts: shifts, workplaces: workplaces, bonuses: bonuses)
         return names.reduce(0) { $0 + (summary.byWorkplace[$1] ?? 0) }

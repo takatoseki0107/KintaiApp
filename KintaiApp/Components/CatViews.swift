@@ -172,38 +172,12 @@ enum SittingCatArt {
     static let bottomPadding: CGFloat = 8.0 / 450.0
 }
 
-/// 丸いアバター（プロフィール画像がなければ猫）
-struct AvatarView: View {
-    var imageData: Data?
-    var size: CGFloat = 56
-
-    var body: some View {
-        Group {
-            if let imageData, let image = UIImage(data: imageData) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                ZStack {
-                    Palette.butter
-                    CatFaceView()
-                        .frame(width: size * 0.72)
-                        .offset(y: size * 0.06)
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
-    }
-}
-
 #Preview {
     VStack(spacing: 24) {
         CatPeekView()
         RunningCatView().frame(width: 120)
         RunningCatView(isRunning: false).frame(width: 120)
         SittingCatView().frame(height: 80)
-        AvatarView(imageData: nil, size: 64)
     }
     .padding()
     .background(Palette.ivory)

@@ -5,11 +5,6 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Shift.start) private var shifts: [Shift]
     @Query(sort: \Workplace.sortOrder) private var workplaces: [Workplace]
-    @AppStorage(StorageKey.profileName) private var profileName = ""
-    @AppStorage(StorageKey.profileEmail) private var profileEmail = ""
-    @AppStorage(StorageKey.profileImage) private var profileImage: Data?
-
-    @State private var showBackupInfo = false
     @State private var confirmReset = false
     @State private var confirmRemoveSample = false
     @Environment(AppRouter.self) private var router
@@ -20,27 +15,6 @@ struct SettingsView: View {
         NavigationStack {
             ScreenScaffold(title: "設定") {
                 SheetScroll(spacing: 14) {
-                    NavigationLink {
-                        ProfileSettingsView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            AvatarView(imageData: profileImage, size: 58)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(profileName.isEmpty ? "ユーザー" : profileName)
-                                    .font(.system(size: 18, weight: .heavy))
-                                Text(profileEmail.isEmpty ? "タップしてプロフィールを登録" : profileEmail)
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(Palette.subText)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .bold))
-                        }
-                        .foregroundStyle(Palette.ink)
-                        .card(padding: 16)
-                    }
-
                     NavigationLink {
                         PaydaySettingsView()
                     } label: {
@@ -72,11 +46,6 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-        }
-        .alert("iCloud 同期", isPresented: $showBackupInfo) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("アカウント登録とクラウド同期は今後のアップデートで対応予定です。現在、データはこの iPhone の中に保存されています。")
         }
         .confirmationDialog("サンプルデータを消しますか？", isPresented: $confirmRemoveSample, titleVisibility: .visible) {
             Button("サンプルデータを消す", role: .destructive) {
@@ -111,10 +80,6 @@ struct SettingsView: View {
             .padding(.top, 16)
             .padding(.bottom, 6)
 
-            Button { showBackupInfo = true } label: {
-                ValueRow(icon: "icloud", title: "データのバックアップ", value: "iCloudと同期")
-            }
-            RowDivider()
             ShareLink(item: CSVDocument(text: CSVExporter.makeCSV(shifts: shifts),
                                         fileName: "勤怠データ_\(JPDate.format(Date(), "yyyyMMdd")).csv"),
                       preview: SharePreview("勤怠データ（CSV）")) {

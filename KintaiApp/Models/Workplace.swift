@@ -8,8 +8,6 @@ final class Workplace {
     var payTypeRaw: String = "daily"
     /// 月給（給与形態が月給のとき）
     var monthlySalary: Int = 0
-    /// 締め日（0 = 月末）
-    var closingDay: Int = 0
     /// 給料日（0 = 月末）
     var payday: Int = 25
     var transportModeRaw: String = "disabled"
