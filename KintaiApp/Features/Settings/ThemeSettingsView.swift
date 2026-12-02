@@ -82,8 +82,6 @@ struct AboutView: View {
         ScreenScaffold(title: "このアプリについて", showsBack: true) {
             SheetScroll(spacing: 14) {
                 VStack(spacing: 12) {
-                    CatFaceView()
-                        .frame(width: 84)
                     Text("勤怠・給与管理")
                         .font(.system(size: 20, weight: .black))
                     Text("バージョン \(AppInfo.version)")
