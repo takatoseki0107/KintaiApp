@@ -8,6 +8,8 @@ struct RootView: View {
     @AppStorage(StorageKey.paydayNotification) private var paydayNotification = false
     @AppStorage(StorageKey.breakDefaultZeroMigrated) private var breakDefaultZeroMigrated = false
     @AppStorage(StorageKey.hasCompletedOnboarding) private var hasCompletedOnboarding = false
+    /// 起動したときだけ出すタイトル画面（ほかのアプリから戻ってきたときは出さない）
+    @State private var showsSplash = true
 
     var body: some View {
         @Bindable var router = router
@@ -36,8 +38,18 @@ struct RootView: View {
                 .transition(.opacity)
             }
         }
+        .overlay {
+            // 起動時のタイトル画面（ようこそ画面よりも手前に出す）
+            if showsSplash {
+                SplashView {
+                    withAnimation(.easeInOut(duration: 0.35)) { showsSplash = false }
+                }
+                .transition(.opacity)
+            }
+        }
         .task {
             migrateBreakDefaultIfNeeded()
+            snapshotShiftUnitPay()
             refreshPaydayNotifications()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -52,6 +64,19 @@ extension RootView {
     private func refreshPaydayNotifications() {
         let workplaces = (try? context.fetch(FetchDescriptor<Workplace>())) ?? []
         PaydayNotifier.reschedule(workplaces: workplaces, enabled: paydayNotification)
+    }
+
+    /// 単価を勤務ごとに持つ前に記録した勤務に、今の設定の単価を書き込む
+    /// （このあと設定の単価を変えても、これまでの勤務の金額が変わらないようにする）
+    private func snapshotShiftUnitPay() {
+        let descriptor = FetchDescriptor<Shift>(predicate: #Predicate { $0.unitPay == nil })
+        let shifts = (try? context.fetch(descriptor)) ?? []
+        guard !shifts.isEmpty else { return }
+        for shift in shifts {
+            guard let category = shift.category else { continue }
+            shift.unitPay = category.unitPay
+        }
+        try? context.save()
     }
 
     /// 休憩の初期値を「0分」に変えたので、以前の既定値（60分）のまま作られた区分を一度だけ0分にそろえる

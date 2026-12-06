@@ -21,6 +21,8 @@ struct ShiftEditorView: View {
     @State private var endTime: Date
     @State private var breakMinutes: Int
     @State private var extraAllowance: Int
+    /// この勤務の単価（初期値は設定の単価。勤務ごとに変えられる）
+    @State private var unitPay: Int
     @State private var memo: String
 
     @State private var confirmDelete = false
@@ -39,6 +41,7 @@ struct ShiftEditorView: View {
             _endTime = State(initialValue: JPDate.date(on: dayStart, minutes: 18 * 60))
             _breakMinutes = State(initialValue: 0)
             _extraAllowance = State(initialValue: 0)
+            _unitPay = State(initialValue: 0)
             _memo = State(initialValue: "")
         case .edit(let shift):
             _workplace = State(initialValue: shift.workplace)
@@ -48,6 +51,7 @@ struct ShiftEditorView: View {
             _endTime = State(initialValue: shift.end)
             _breakMinutes = State(initialValue: shift.breakMinutes)
             _extraAllowance = State(initialValue: shift.extraAllowance)
+            _unitPay = State(initialValue: shift.unitPay ?? shift.category?.unitPay ?? 0)
             _memo = State(initialValue: shift.memo)
             _didApplyInitialDefaults = State(initialValue: true)
         }
@@ -59,6 +63,11 @@ struct ShiftEditorView: View {
     }
 
     private var isOff: Bool { category?.kind == .off }
+
+    private var payType: PayType { workplace?.payType ?? .daily }
+
+    /// 設定（勤務区分）の単価
+    private var settingUnitPay: Int { category?.unitPay ?? 0 }
 
     private var previewRange: (start: Date, end: Date) {
         JPDate.interval(day: day,
@@ -135,6 +144,19 @@ struct ShiftEditorView: View {
 
                 if !isOff {
                     Section {
+                        if payType != .monthly {
+                            YenField(title: payType.label, value: $unitPay)
+                            if unitPay != settingUnitPay {
+                                HStack(spacing: 8) {
+                                    Text("設定の\(payType.label)は \(settingUnitPay.yen)")
+                                        .font(.footnote)
+                                        .foregroundStyle(Palette.subText)
+                                    Spacer()
+                                    Button("設定の金額に戻す") { unitPay = settingUnitPay }
+                                        .font(.footnote.weight(.bold))
+                                }
+                            }
+                        }
                         YenField(title: "この日の手当", value: $extraAllowance)
                         HStack {
                             Text("給与見込み")
@@ -146,7 +168,11 @@ struct ShiftEditorView: View {
                     } header: {
                         Text("給与")
                     } footer: {
-                        Text("単価は「設定 > 給与・計算の設定」の勤務区分で変更できます。")
+                        if payType == .monthly {
+                            Text("月給の勤務先は、勤務ごとの単価を使いません。")
+                        } else {
+                            Text("\(payType.label)の初期値は「設定 > 給与・計算の設定」の金額です。この勤務だけ違うときは書き換えてください。あとで設定の金額を変えても、記録済みの勤務の金額は変わりません。")
+                        }
                     }
                 }
 
@@ -193,8 +219,10 @@ struct ShiftEditorView: View {
                 category = newValue.workingCategories.first ?? newValue.sortedCategories.first
             }
             .onChange(of: category) { _, newValue in
-                guard isNew, let newValue else { return }
-                applyDefaults(from: newValue)
+                guard let newValue else { return }
+                // 区分を変えたら、単価はその区分の設定の金額にする
+                unitPay = newValue.unitPay
+                if isNew { applyDefaults(from: newValue) }
             }
         }
         .presentationDragIndicator(.visible)
@@ -212,7 +240,7 @@ struct ShiftEditorView: View {
             workplaceName: workplace?.name ?? "",
             rule: PayRule(
                 payType: workplace?.payType ?? .daily,
-                unitPay: category.unitPay,
+                unitPay: payType == .monthly ? category.unitPay : unitPay,
                 nightPremiumEnabled: workplace?.nightPremiumEnabled ?? false,
                 nightPremiumRate: workplace?.nightPremiumRate ?? 0.25,
                 overtimeEnabled: workplace?.overtimeEnabled ?? false,
@@ -237,6 +265,7 @@ struct ShiftEditorView: View {
         startTime = JPDate.date(on: day, minutes: category.defaultStartMinutes)
         endTime = JPDate.date(on: day, minutes: category.defaultEndMinutes)
         breakMinutes = category.defaultBreakMinutes
+        unitPay = category.unitPay
     }
 
     private func save() {
@@ -253,6 +282,7 @@ struct ShiftEditorView: View {
             shift.end = range.end
             shift.memo = memo
             shift.extraAllowance = extraAllowance
+            shift.unitPay = unitPay
             shift.workplace = workplace
             shift.category = category
             shift.breakMinutes = isOff ? 0 : breakMinutes
@@ -262,6 +292,7 @@ struct ShiftEditorView: View {
                               breakMinutes: isOff ? 0 : breakMinutes,
                               memo: memo,
                               extraAllowance: extraAllowance)
+            shift.unitPay = unitPay
             context.insert(shift)
             shift.workplace = workplace
             shift.category = category

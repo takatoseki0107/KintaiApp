@@ -82,12 +82,15 @@ struct AboutView: View {
         ScreenScaffold(title: "このアプリについて", showsBack: true) {
             SheetScroll(spacing: 14) {
                 VStack(spacing: 12) {
-                    Text("勤怠・給与管理")
-                        .font(.system(size: 20, weight: .black))
+                    Text("にゃんきん")
+                        .font(.system(size: 24, weight: .black, design: .rounded))
+                    Text("出た日をつけるだけの給料ノート")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(Palette.subText)
                     Text("バージョン \(AppInfo.version)")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Palette.subText)
-                    Text("働いた時間と収入を「見える化」し、日々の管理から目標の達成までサポートします。")
+                    Text("カレンダーに出た日をつけるだけで、次の給料日にいくら入るかがわかる給料管理アプリです。")
                         .font(.system(size: 13, weight: .medium))
                         .multilineTextAlignment(.center)
                         .padding(.top, 4)
