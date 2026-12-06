@@ -56,8 +56,13 @@ struct OnboardingView: View {
                     .offset(y: 6)
             }
             VStack(spacing: 12) {
-                Text("ようこそ！")
-                    .font(.system(size: 30, weight: .black))
+                VStack(spacing: 4) {
+                    Text("にゃんきんへ")
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Palette.subText)
+                    Text("ようこそ！")
+                        .font(.system(size: 30, weight: .black))
+                }
                 Text("出た日をカレンダーにつけるだけで\n次の給料日にいくらもらえるかが\nすぐわかる給料管理アプリです")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Palette.subText)

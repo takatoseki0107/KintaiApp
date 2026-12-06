@@ -15,7 +15,7 @@ struct PaydaySettingsView: View {
                         .tint(Palette.butterDeep)
                 } footer: {
                     Text(notificationDenied
-                         ? "通知が許可されていません。iPhoneの「設定」アプリ → 通知 → 勤怠・給与 から許可してください。"
+                         ? "通知が許可されていません。iPhoneの「設定」アプリ → 通知 → にゃんきん から許可してください。"
                          : "給料日の朝\(PaydayNotifier.hour)時に「今日は給料日！」とお知らせします。")
                 }
 

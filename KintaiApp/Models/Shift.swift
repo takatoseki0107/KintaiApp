@@ -11,6 +11,10 @@ final class Shift {
     var memo: String = ""
     /// このシフトだけに付く手当（資格・特別手当など）
     var extraAllowance: Int = 0
+    /// この勤務の単価（日給 or 時給）。記録したときの金額を勤務ごとに持つので、
+    /// あとから設定の単価を変えても、記録済みの勤務の金額は変わらない。
+    /// nil は単価を持つ前の古いデータ（勤務区分の単価を使う）
+    var unitPay: Int?
 
     var createdAt: Date = Date()
 
@@ -38,7 +42,7 @@ extension Shift {
         let wp = workplace
         return PayRule(
             payType: wp?.payType ?? .daily,
-            unitPay: category?.unitPay ?? 0,
+            unitPay: unitPay ?? category?.unitPay ?? 0,
             nightPremiumEnabled: wp?.nightPremiumEnabled ?? false,
             nightPremiumRate: wp?.nightPremiumRate ?? 0.25,
             overtimeEnabled: wp?.overtimeEnabled ?? false,

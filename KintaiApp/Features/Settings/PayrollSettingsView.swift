@@ -324,6 +324,8 @@ struct CategoryEditorView: View {
                     } footer: {
                         if payType == .monthly {
                             Text("月給の勤務先では単価を使いません。")
+                        } else {
+                            Text("ここで変えた金額は、これから記録する勤務の初期値になります。記録済みの勤務の金額は変わりません（勤務ごとの金額は、カレンダーから勤務を開いて変えられます）。")
                         }
                     }
                     Section {

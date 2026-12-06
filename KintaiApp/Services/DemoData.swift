@@ -59,6 +59,7 @@ enum DemoData {
                                             endMinutes: category.defaultEndMinutes)
                 let shift = Shift(start: range.start, end: range.end,
                                   breakMinutes: category.defaultBreakMinutes)
+                shift.unitPay = category.unitPay
                 context.insert(shift)
                 shift.workplace = workplace
                 shift.category = category
